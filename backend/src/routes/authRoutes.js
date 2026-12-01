@@ -1,9 +1,13 @@
 /**
- * @fileoverview Express router for authentication routes.
+ * @fileoverview Express router handling user authentication (signup, login),
+ * JWT verification middleware, profile updates, and legacy BMI summary updates.
  * 
  * @module routes/authRoutes
  * @requires express
+ * @requires bcryptjs
+ * @requires jsonwebtoken
  * @requires ../models/User.js
+ * @requires ../data/stateResources.js
  */
 
 import express from 'express';
@@ -16,12 +20,13 @@ const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'sdg3_mexico_health_secret_key';
 
 /**
-- Middleware to verify JWT Bearer token on protected auth routes.
-- 
-- @function verifyToken
-- @param {express.Request} req - Express request object.
-- @param {express.Response} res - Express response object.
-- @param {express.NextFunction} next - Express next middleware function.
+ * Middleware to verify JWT Bearer token on protected auth routes.
+ * 
+ * @function verifyToken
+ * @param {express.Request} req - Express request object.
+ * @param {express.Response} res - Express response object.
+ * @param {express.NextFunction} next - Express next middleware function.
+ * @returns {express.Response|void} Returns 401 JSON on failure, otherwise invokes `next()`.
  */
 
 const verifyToken = (req, res, next) => {
@@ -45,6 +50,16 @@ const verifyToken = (req, res, next) => {
         });
     }
 };
+
+/**
+ * Registers a new user account, hashes the password with bcrypt, persists the
+ * document in MongoDB, and returns a signed 7-day JWT along with the user data (without credentials).
+ *
+ * @name POST /api/auth/signup
+ * @function
+ * @param {express.Request} req - Request body containing `{ name, email, password, bloodType, allergies?, location }`.
+ * @param {express.Response} res - JSON response with `token` and `user` profile.
+ */
 
 router.post('/signup', async (req, res) => {
     try {
@@ -113,12 +128,12 @@ router.post('/signup', async (req, res) => {
 });
 
 /**
- * Express route for user login.
+ * Express route for user login. Authenticates an existing user with email and password and issues a JWT.
  * 
- * @name POST/api/auth/login
+ * @name POST /api/auth/login
  * @function
- * @param {express.Request} req - Express request object containing email and password.
- * @param {express.Response} res - Express response object.
+ * @param {express.Request} req - Request body containing `{ email, password }`.
+ * @param {express.Response} res - JSON response with `token` and sanitized `user` profile.
  */
 router.post('/login', async (req, res) => {
     try {
@@ -184,12 +199,13 @@ router.post('/login', async (req, res) => {
 });
 
 /**
-- Express route to update an authenticated user's profile details.
-- 
-- @name PUT/api/auth/profile
-- @function
-- @param {express.Request} req - Express request object containing updated name, bloodType, allergies, and location.
-- @param {express.Response} res - Express response object.
+ * Updates the authenticated user's editable profile details (name, blood type,
+ * allergies, and Mexican state location). Email cannot be modified.
+ * 
+ * @name PUT /api/auth/profile
+ * @function
+ * @param {express.Request} req - Authenticated request containing `{ name, bloodType, allergies?, location }`.
+ * @param {express.Response} res - JSON response with the updated sanitized `user` object.
  */
 router.put('/profile', verifyToken, async (req, res) => {
     try {
@@ -218,7 +234,7 @@ router.put('/profile', verifyToken, async (req, res) => {
                 allergies: formattedAllergies,
                 location: { state: location.state }
             },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         ).select('-password');
 
         if (!updatedUser) {
@@ -258,10 +274,10 @@ router.put('/profile', verifyToken, async (req, res) => {
 /**
  * Express route to calculate and persist a user's BMI.
  * 
- * @name POST/api/auth/update-bmi
+ * @name POST /api/auth/update-bmi
  * @function
- * @param {express.Request} req - Express request object containing userId, heightCm, and weightKg.
- * @param {express.Response} res - Express response object.
+ * @param {express.Request} req - Request body containing `{ userId, heightCm, weightKg }`.
+ * @param {express.Response} res - JSON response with the updated sanitized `user` object.
  */
 router.post('/update-bmi', async (req, res) => {
     try {

@@ -25,33 +25,41 @@ import { connectDB } from './src/config/db.js';
 
 const app = express();
 
+// Resolve __filename and __dirname equivalents for ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Connect to MongoDB
 connectDB();
-/** Enable Cross-Origin Resource Sharing (CORS) */
+
+// Enable Cross-Origin Resource Sharing (CORS) 
 app.use(cors());
-/** Parse incoming request */
+
+// Parse incoming request 
 app.use(express.json());
-/** Parses URL-encoded data from traditional forms */
+
+// Parses URL-encoded data from traditional forms 
 app.use(express.urlencoded({ extended: true }));
-/** Static file server for the user interface (HTML, CSS, JS, images) */
+
+// Static file server for the user interface (HTML, CSS, JS, images) 
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 
-/** Endpoints for consulting health for the 32 states */
+// Endpoints for consulting health for the 32 states 
 app.use('/api/states', statesRoutes);
-/** Endpoints for BMI */
+
+// Endpoints for BMI 
 app.use('/api/calculator', bmiRoutes);
-/** Endpoints for authentication */
+
+// Endpoints for authentication 
 app.use('/api/auth', authRoutes);
 
 /**
  * a catch for redirecting every unknown route to the client's index.
- * @name get/*
+ * 
+ * @name GET /*
  * @function
- * @param {express.Request} req - HTTP request object.
- * @param {express.Response} res - HTTP request object.
+ * @param {express.Request} req - Express HTTP request object.
+ * @param {express.Response} res - Express HTTP response object.
  */
 app.get('{/*path}', (req, res) => {
     if (req.path.startsWith('/api/')) {
@@ -60,6 +68,7 @@ app.get('{/*path}', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'frontend', 'dist', 'index.html'));
 });
 
+// Start HTTP server bound to all network interfaces
 const PORT = process.env.PORT || 3000;
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server is running on port ${PORT}`);

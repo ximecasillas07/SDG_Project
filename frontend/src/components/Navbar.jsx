@@ -1,6 +1,24 @@
+/**
+ * @fileoverview Responsive navigation bar providing route links across the
+ * portal and controls the available activities based on the user's session state.
+ *
+ * @module components/Navbar
+ * @requires react
+ * @requires react-router-dom
+ * @requires ../context/AuthContext
+ */
+
 import React from "react";
 import {Link, NavLink} from 'react-router-dom';
 import { useAuth } from "../context/AuthContext";
+
+/**
+ * Renders the sticky Bootstrap navigation bar.
+ * Displays the user's first name and a Logout button when authenticated,
+ * or an Account link to `/auth` when signed out.
+ *
+ * @returns {JSX.Element} Rendered navigation bar component.
+ */
 
 export default function Navbar(){
     const {isAuthenticated, user, logout} = useAuth();

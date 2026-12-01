@@ -1,6 +1,25 @@
+/**
+ * @fileoverview National Resources page listing key public health services in
+ * Mexico, including the "Línea de la Vida" crisis hotline, BAMX food support,
+ * and public health center directories.
+ *
+ * @module pages/Resources
+ * @requires react
+ */
+
 import React from 'react';
 
+/**
+ * Renders the three-column national health resources directory page.
+ *
+ * @returns {JSX.Element} Rendered Resources page component.
+ */
 export default function Resources() {
+    /**
+     * Renders the three-column national health resources directory page.
+     *
+     * @returns {JSX.Element} Rendered Resources page component.
+     */
     const handleAction = (message) => {
     alert(message);
     };

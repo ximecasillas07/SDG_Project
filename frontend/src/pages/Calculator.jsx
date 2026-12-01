@@ -1,28 +1,62 @@
+/**
+ * @fileoverview Interactive BMI Calculator page that evaluates user weight and height
+ * against WHO classification thresholds, visualizes the result on a color spectrum,
+ * and persists calculations to the authenticated user's BMI history log.
+ * 
+ * @module pages/Calculator
+ * @requires react
+ * @requires react-router-dom
+ * @requires ../context/AuthContext
+ */
+
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../styles/calculator.css';
 
+/**
+ * Renders the BMI Calculator form, visual spectrum gauge, and calculation summary.
+ * Automatically submits valid results to MongoDB when a user session is active.
+ *
+ * @returns {JSX.Element} Rendered Calculator page component.
+ */
 export default function Calculator() {
+    // Form input state
     const [weight, setWeight] = useState('');
     const [height, setHeight] = useState('');
+    const [note, setNote] = useState('');
 
+    // Calculation response, error handling, loading, and history sync state
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [savedToHistory, setSavedToHistory] = useState(false);
 
-    const { user, updateUser } = useAuth();
+    const { user, token, updateUser } = useAuth();
 
+    /**
+     * Submits weight and height to `POST /api/calculator/bmi` for WHO evaluation.
+     * If the user is authenticated, also submits the measurement to
+     * `POST /api/calculator/history` and updates the global user context.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e - Form submit event.
+     * @returns {Promise<void>}
+     */
     const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setSavedToHistory(false);
     setLoading(true);
 
     try {
-        // Petición al endpoint del backend
+        // Request BMI calculation and WHO classification from the backend
         const response = await fetch('/api/calculator/bmi', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ weight, height })
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                    weight: Number(weight),
+                    height: Number(height)
+                })
         });
 
         const data = await response.json();
@@ -34,36 +68,33 @@ export default function Calculator() {
         return;
         }
 
-        // Guardamos el resultado del cálculo
+        // Store calculated metrics for display and spectrum pointer placement
         setResult(data);
 
-        // Si el usuario tiene sesión activa, sincronizamos con MongoDB
-        if (user && user.id) {
-        let numHeight = parseFloat(height);
-        let numWeight = parseFloat(weight);
+        // Persist entry to MongoDB history if the user is logged in
+        if (user && token) {
+            try {
+                const historyRes = await fetch('/api/calculator/history', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        weight,
+                        height,
+                        note: note.trim() || ' '
+                    })
+                });
 
-        // Convertir metros a centímetros si es necesario (ej. 1.70 m -> 170 cm)
-        if (numHeight <= 10) {
-            numHeight = numHeight * 100;
-        }
-
-        try {
-            const authRes = await fetch('/api/auth/update-bmi', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                userId: user.id,
-                heightCm: numHeight,
-                weightKg: numWeight
-            })
-            });
-            const authData = await authRes.json();
-            if (authData.success && authData.user) {
-            updateUser(authData.user);
+                const historyData = await historyRes.json();
+                if (historyRes.ok && historyData.success && historyData.user) {
+                updateUser(historyData.user);
+                setSavedToHistory(true);
+                }
+            } catch (syncErr) {
+                console.warn('Could not save BMI entry to user history:', syncErr);
             }
-        } catch (syncErr) {
-            console.warn('Could not update user profile BMI:', syncErr);
-        }
         }
     } catch (err) {
         setError('Error connecting to the server to calculate BMI. Please try again later.');
@@ -119,6 +150,23 @@ export default function Calculator() {
                     />
                     </div>
 
+                    {user && (
+                    <div className="mb-3">
+                        <label htmlFor="bmiNote" className="form-label text-dark fw-semibold">
+                        History Note <small className="text-muted fw-normal">(optional)</small>
+                        </label>
+                        <input
+                        type="text"
+                        maxLength="150"
+                        className="form-control bg-light border-0"
+                        id="bmiNote"
+                        placeholder="E.g. Morning weigh-in"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        />
+                    </div>
+                    )}
+
                     <button
                     type="submit"
                     className="btn btn-primary w-100 py-2 fs-5"
@@ -151,6 +199,16 @@ export default function Calculator() {
                         className={`alert alert-${result.alertType || 'info'} text-center mb-4 py-3 border-0 shadow-sm`}
                     >
                         Your BMI is <strong>{result.bmi}</strong> — <strong>{result.classification}</strong>.
+                    </div>
+                    )}
+
+                    {savedToHistory && (
+                    <div className="alert alert-success py-2 px-3 small text-center mb-3">
+                        <i className="bi bi-check-circle-fill me-1"></i>
+                        Saved to your persistent BMI history.{' '}
+                        <Link to="/profile" className="fw-semibold text-success">
+                        Manage history in Profile
+                        </Link>
                     </div>
                     )}
 

@@ -1,7 +1,23 @@
+/**
+ * @fileoverview Combined Sign In and Account Registration page.
+ *
+ * @module pages/Auth
+ * @requires react
+ * @requires react-router-dom
+ * @requires ../context/AuthContext
+ * @requires ../styles/auth.css
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../styles/auth.css';
+
+/**
+ * Local fallback catalog of all 32 Mexican states used if `/api/states/dropdown` fails.
+ *
+ * @constant {string[]} FALLBACK_STATES
+ */
 
 const FALLBACK_STATES = [
     "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas",
@@ -12,24 +28,32 @@ const FALLBACK_STATES = [
     "Veracruz", "Yucatán", "Zacatecas"
 ];
 
+/**
+ * Renders the dual-mode authentication card supporting both Sign In and Sign Up flows.
+ * Automatically redirects already-authenticated users to `/profile`.
+ *
+ * @returns {JSX.Element} Rendered Auth page component.
+ */
+
 export default function Auth() {
     const navigate = useNavigate();
     const { login, isAuthenticated } = useAuth();
 
-    // Redirigir si ya tiene sesión iniciada
+    // Redirect immediately if the user already has an active session
     useEffect(() => {
     if (isAuthenticated) {
         navigate('/profile');
     }
     }, [isAuthenticated, navigate]);
 
-    // Modo: 'login' o 'signup'
+    // Toggle between Sign In (true) and Sign Up (false) views
     const [isLogin, setIsLogin] = useState(true);
 
-    // Estados del formulario
+    // Sign In form state
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
 
+    //Sign Up form state
     const [name, setName] = useState('');
     const [signupEmail, setSignupEmail] = useState('');
     const [signupPassword, setSignupPassword] = useState('');
@@ -37,11 +61,12 @@ export default function Auth() {
     const [state, setState] = useState('');
     const [allergies, setAllergies] = useState('');
 
-    // Estados de catálogo, alertas y carga
+    // Dropdown catalog, feedback alert, and submission loading state
     const [statesList, setStatesList] = useState([]);
     const [alert, setAlert] = useState(null); // { message, type: 'danger' | 'success' }
     const [loading, setLoading] = useState(false);
 
+    // Fetch Mexican states list from backend API on mount, falling back locally on error
     useEffect(() => {
     const fetchStates = async () => {
         try {
@@ -57,7 +82,14 @@ export default function Auth() {
     fetchStates();
     }, []);
 
-    // Manejar Login
+    /**
+     * Submits login credentials to `POST /api/auth/login`, saves the returned
+     * JWT and user profile to context, and redirects to `/profile`.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e - Form submit event.
+     * @returns {Promise<void>}
+     */
+
     const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setAlert(null);
@@ -85,46 +117,53 @@ export default function Auth() {
     }
     };
 
-    // Manejar Registro
+    
+    /**
+     * Parses comma-separated allergies, registers a new account via
+     * `POST /api/auth/signup`, persists the session, and redirects to `/profile`.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e - Form submit event.
+     * @returns {Promise<void>}
+     */
     const handleSignupSubmit = async (e) => {
-    e.preventDefault();
-    setAlert(null);
+        e.preventDefault();
+        setAlert(null);
 
-    // Validación de alergias
-    const parsedAllergies = allergies
-        ? allergies.split(',').map(a => a.trim()).filter(Boolean)
-        : [];
+        // Convert comma-separated allergies string into a trimmed array
+        const parsedAllergies = allergies
+            ? allergies.split(',').map(a => a.trim()).filter(Boolean)
+            : [];
 
-    const userData = {
-        name,
-        email: signupEmail,
-        password: signupPassword,
-        bloodType,
-        allergies: parsedAllergies,
-        location: { state }
-    };
+        const userData = {
+            name,
+            email: signupEmail,
+            password: signupPassword,
+            bloodType,
+            allergies: parsedAllergies,
+            location: { state }
+        };
 
-    setLoading(true);
-    try {
-        const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
-        });
-        const data = await res.json();
+        setLoading(true);
+        try {
+            const res = await fetch('/api/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(userData)
+            });
+            const data = await res.json();
 
-        if (res.ok && data.success) {
-        setAlert({ message: 'Account registered successfully! Redirecting...', type: 'success' });
-        login(data.token, data.user);
-        setTimeout(() => navigate('/profile'), 800);
-        } else {
-        setAlert({ message: data.error || 'Failed to register account.', type: 'danger' });
+            if (res.ok && data.success) {
+            setAlert({ message: 'Account registered successfully! Redirecting...', type: 'success' });
+            login(data.token, data.user);
+            setTimeout(() => navigate('/profile'), 800);
+            } else {
+            setAlert({ message: data.error || 'Failed to register account.', type: 'danger' });
+            }
+        } catch {
+            setAlert({ message: 'Server connection error. Please try again.', type: 'danger' });
+        } finally {
+            setLoading(false);
         }
-    } catch {
-        setAlert({ message: 'Server connection error. Please try again.', type: 'danger' });
-    } finally {
-        setLoading(false);
-    }
     };
 
     return (

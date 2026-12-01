@@ -1,6 +1,6 @@
 /**
- * @fileoverview Express router for regional health resources, medical centers,
- * emergency hotlines for Mexican states, and dynamic state selection via 3rd-party SEPOMEX API.
+ * @fileoverview Express router for regional health resources, medical centers, emergency hotlines for 
+ * Mexican states, and dynamic state selection via 3rd-party SEPOMEX API with local fallback.
  * 
  * @module routes/stateRoutes
  * @requires express
@@ -12,7 +12,12 @@ import { stateResources, defaultStateResource } from '../data/stateResources.js'
 
 const router = express.Router();
 
-// fallback list of 32 Mexican states
+/**
+ * Local fallback list of all 32 Mexican states used when the external
+ * COPOMEX / SEPOMEX API times out or returns an error.
+ *
+ * @constant {string[]} MEXICAN_STATES_FALLBACK
+ */
 const MEXICAN_STATES_FALLBACK = [
     "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas",
     "Chihuahua", "Coahuila", "Colima", "Ciudad de México", "Durango", "Guanajuato",
@@ -27,11 +32,12 @@ const MEXICAN_STATES_FALLBACK = [
  * 
  * @name GET /api/states/dropdown
  * @function
- * @param {express.Request} req Express request object.
- * @param {express.Response} res Express response object returning array of state names.
+ * @param {express.Request} req - Express request object.
+ * @param {express.Response} res - Express response object returning `{ success, response }`.
  * @returns {Promise<void>}
  */
 router.get('/dropdown', async (req, res) => {
+    // Abort external API call after 3 seconds
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000);
 
@@ -50,6 +56,7 @@ router.get('/dropdown', async (req, res) => {
 
         const data = await apiResponse.json();
 
+        // Validate expected COPOMEX response before returning
         if (data.error || !data.response || !Array.isArray(data.response.estado)) {
             throw new Error('Invalid response structure from API');
         }

@@ -11,6 +11,61 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+/**
+ * Subdocument schema representing a single historical BMI measurement.
+ * Stored inside a user's `bmiHistory` array and ordered newest-first by routes.
+ *
+ * @constant {mongoose.Schema} bmiHistorySchema
+ * @property {number} heightCm - Recorded height in centimeters (50–250 cm).
+ * @property {number} weightKg - Recorded weight in kilograms (20–300 kg).
+ * @property {number} bmi - Calculated Body Mass Index value.
+ * @property {string} category - WHO qualitative classification label.
+ * @property {string} [note] - Optional context note (max 150 characters).
+ * @property {Date} recordedAt - Timestamp indicating when the measurement was logged.
+ */
+
+const bmiHistorySchema = new mongoose.Schema({
+    heightCm: {
+        type: Number,
+        required: [true, 'Height in cm is required'],
+        min: [50, 'Height must be at least 50 cm'],
+        max: [250, 'Height must be realistic ( max 250 cm)']
+    },
+    weightKg: {
+        type: Number,
+        required: [true, 'Weight in Kg is required'],
+        min: [20, 'Weight must be at least 20 kg'],
+        max: [300, 'Weight must be realistic ( max 300 kg)']
+    },
+    bmi: {
+        type: Number,
+        required: [true, 'Calculated BMI is required']
+    },
+    category: {
+        type: String,
+        required: [true, 'BMI category is required'],
+        trim: true
+    },
+    note: {
+        type: String,
+        default: '',
+        trim: true,
+        maxlength: [150, 'Note cannot exceed 150 characters']
+    },
+    recordedAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+/**
+ * Primary Mongoose schema for registered platform users.
+ * Combines authentication credentials, medical profile attributes, Mexican state
+ * location, latest health summary metrics, and the embedded `bmiHistory` log.
+ *
+ * @constant {mongoose.Schema} userSchema
+ */
+
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -49,12 +104,14 @@ const userSchema = new mongoose.Schema({
             message: 'Allergies should only contain valid words separated by commas, without numbers or random characters.'
         }
     },
+    // Geographic location used to personalize Mexican state health resources
     location: {
         state: {
             type: String,
             required: [true, 'State location is required']
         }
     },
+    // Latest BMI summary metrics (synced with bmiHistory[0])
     height: {
         type: Number,
         default: null,
@@ -74,8 +131,15 @@ const userSchema = new mongoose.Schema({
     bmiCategory: {
         type: String,
         default: 'Not calculated'
+    },
+
+    // Chronologically ordered log of BMI calculations
+    bmiHistory: {
+        type: [bmiHistorySchema],
+        default: []
     }
 }, {
+    // Automatically manages `createdAt` and `updatedAt` timestamps
     timestamps: true
 });
 
@@ -104,6 +168,12 @@ userSchema.pre('save', async function () {
 userSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
+
+/**
+ * Compiled Mongoose model for the `users` collection.
+ *
+ * @type {mongoose.Model}
+ */
 
 const User = mongoose.model('User', userSchema);
 export default User;

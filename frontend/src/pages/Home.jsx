@@ -1,6 +1,22 @@
+/**
+ * @fileoverview Landing page for the Mexico Health Portal introducing the SDG 3
+ * mission, primary navigation calls-to-action, and core feature highlights.
+ *
+ * @module pages/Home
+ * @requires react
+ * @requires react-router-dom
+ * @requires ../styles/home.css
+ */
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/home.css';
+
+/**
+ * Renders the Home page with the SDG 3 banner and three summary cards.
+ *
+ * @returns {JSX.Element} Rendered Home page component.
+ */
 
 export default function Home() {
   return (

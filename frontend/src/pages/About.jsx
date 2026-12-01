@@ -1,5 +1,20 @@
+/**
+ * @fileoverview About page presenting the SDG 3 mission statement, platform
+ * feature highlights, and developer team contact cards.
+ *
+ * @module pages/About
+ * @requires react
+ * @requires ../styles/about.css
+ */
+
 import React from 'react';
 import '../styles/about.css';
+
+/**
+ * Renders the static About & Team Contact page.
+ *
+ * @returns {JSX.Element} Rendered About page component.
+ */
 
 export default function About() {
   return (

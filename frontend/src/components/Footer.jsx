@@ -1,4 +1,18 @@
+/**
+ * @fileoverview Persistent global footer component displayed at the bottom
+ * of all application pages.
+ *
+ * @module components/Footer
+ * @requires react
+ */
+
 import React from 'react';
+
+/**
+ * Renders the sites footer.
+ *
+ * @returns {JSX.Element} Rendered footer element.
+ */
 
 export default function Footer() {
     return (

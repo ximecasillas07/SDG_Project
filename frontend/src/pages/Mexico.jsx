@@ -1,6 +1,22 @@
+/**
+ * @fileoverview Interactive SVG map of Mexico allowing users to select any of
+ * the 32 states and inspect regional food banks, public health centers, and
+ * emergency phone lines retrieved from the backend API.
+ *
+ * @module pages/Mexico
+ * @requires react
+ * @requires ../styles/map.css
+ */
+
 import React, { useState, useEffect } from 'react';
 import '../styles/map.css';
 
+/**
+ * Lookup dictionary mapping full Mexican state names (from `/states.json`)
+ * to their standardized postal/ISO abbreviations used by `/api/states/:stateId`.
+ *
+ * @constant {Record<string, string>} STATE_CODES
+ */
 const STATE_CODES = {
     "Aguascalientes": "AGS", "Baja California": "BC", "Baja California Sur": "BCS",
     "Campeche": "CAM", "Chiapas": "CHIS", "Chihuahua": "CHIH",
@@ -15,19 +31,25 @@ const STATE_CODES = {
     "Yucatán": "YUC", "Zacatecas": "ZAC"
 };
 
+/**
+ * Renders the interactive Mexico Health Map alongside a dynamic state details panel.
+ *
+ * @returns {JSX.Element} Rendered Mexico map explorer page.
+ */
 export default function Mexico() {
-    // Lista de polígonos calculados
+    // Polygon definitions for all 32 states
     const [polygons, setPolygons] = useState([]);
     const [mapError, setMapError] = useState(null);
 
-    // Estado actualmente seleccionado y sus datos
+    // Currently selected state metadata and API fetch state
     const [selectedCode, setSelectedCode] = useState(null);
     const [selectedName, setSelectedName] = useState('');
     const [stateData, setStateData] = useState(null);
     const [loadingDetails, setLoadingDetails] = useState(false);
     const [detailsError, setDetailsError] = useState(null);
 
-    // 1. Cargar y calcular los polígonos desde /states.json
+
+    // Load and calculate the polygons from '/states.json'
     useEffect(() => {
     const loadMapData = async () => {
         try {
@@ -35,7 +57,7 @@ export default function Mexico() {
         if (!response.ok) throw new Error('Could not fetch states.json');
         const data = await response.json();
 
-        // Calcular límites de coordenadas
+        // Compute geographic bounding box across all state vertices
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (const key in data) {
             for (const [x, y] of data[key].puntos) {
@@ -51,7 +73,7 @@ export default function Mexico() {
         const paddingX = 80;
         const paddingY = 70;
 
-        // Transformar cada estado a un string de puntos SVG
+        // Project each state's coordinate array into an SVG points string
         const calculated = Object.keys(data).map((key) => {
             const state = data[key];
             const code = STATE_CODES[state.nombre] || key;
@@ -81,7 +103,15 @@ export default function Mexico() {
     loadMapData();
     }, []);
 
-    // 2. Manejar clic en un estado
+    /**
+     * Fetches regional health centers, food banks, and emergency lines for the
+     * clicked state polygon from `GET /api/states/:code`.
+     *
+     * @param {string} code - Standardized state abbreviation (e.g., "JAL", "CDMX").
+     * @param {string} name - Full display name of the selected state.
+     * @returns {Promise<void>}
+     */
+    
     const handleStateClick = async (code, name) => {
     setSelectedCode(code);
     setSelectedName(name);

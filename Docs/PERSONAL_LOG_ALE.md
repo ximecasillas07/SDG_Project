@@ -1,6 +1,6 @@
 # Personal Log & Peer Assessment
 **Member:** Alejandra Eguiarte
-**Project:** SDG 3 Mexico Health Portal
+**Project:** Mexico Health Portal
 
 ---
 

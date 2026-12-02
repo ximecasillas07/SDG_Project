@@ -52,3 +52,24 @@
 
 ### Alejandra Eguiarte
 * **Assessment:** Alejandra took on the express and API integration by herself, I only created the files she would be working on and handed her the templates, but she applied the logic and did all the research necessary to fuffil our vision for the website. Without her work, the site's most vital components would not work.
+
+---
+
+## Project Final 
+## 1. Self-Assessment of Work Executed
+
+### Tasks Completed:
+* 
+
+### Learnings & Reflection:
+* 
+
+---
+
+## 2. Peer reflection
+
+### Ximena Casillas
+* **Assessment:** 
+
+### Alejandra Eguiarte
+* **Assessment:** 

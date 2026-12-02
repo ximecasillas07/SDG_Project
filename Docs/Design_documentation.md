@@ -1,10 +1,10 @@
-# System Design & Architecture Documentation
+# System Design and Architecture Documentation
 **Project:** Mexico Health
 **Team Members:** Alejandra Eguiarte Carlos, Ximena Adelec Casillas, and Valeria Arias López  
 
 ---
 
-## 1. Wireframes, Sketches & UI Evolution
+## 1. Wireframes, Sketches and UI Evolution
 
 ### 1.1 Scope Evolution: From Global Concept to Mexico Health Portal
 During the initial Project Proposal phase, the team conceptualized a Global Health Portal, an interactive world map categorized by continent designed to combat online medical misinformation and promote UN Sustainable Development Goal 3, Good Health and Well-Being.
@@ -16,7 +16,7 @@ Following professor feedback during the Prototype review, the geographic scope w
 
 ---
 
-### 1.2 UI Wireframes & Structural Layouts
+### 1.2 UI Wireframes and Structural Layouts
 
 #### A. Home Page
 ```text
@@ -33,7 +33,7 @@ Following professor feedback during the Prototype review, the geographic scope w
 |                                                                       |
 |  +--------------------+ +--------------------+ +--------------------+ |
 |  | [Icon]             | | [Icon]             | | [Icon]             | |
-|  | National           | | Community          | | BMI & Health       | |
+|  | National           | | Community          | | BMI and Health       | |
 |  | Healthcare         | | Support            | | Tools              | |
 |  +--------------------+ +--------------------+ +--------------------+ |
 +-----------------------------------------------------------------------+
@@ -52,9 +52,9 @@ Following professor feedback during the Prototype review, the geographic scope w
 |  |                                 | | State Explorer / [Chihuahua] | |
 |  |   [ Interactive 32-State SVG ]  | | ---------------------------- | |
 |  |   (GeoGebra-traced paths;       | | Food Banks                   | |
-|  |    hover & click highlights     | |  - Name, Address, Phone      | |
+|  |    hover and click highlights     | |  - Name, Address, Phone      | |
 |  |    selected state in dark       | | Health Centers               | |
-|  |    emerald green)               | |  - Hospital Name & Badge     | |
+|  |    emerald green)               | |  - Hospital Name and Badge     | |
 |  |                                 | | Emergency Lines              | |
 |  |                                 | |  - Line of Life: 800 911 2000| |
 |  |                                 | |  - State Emergency: 911      | |
@@ -71,9 +71,9 @@ Following professor feedback during the Prototype review, the geographic scope w
 |  Essential health services, emergency assistance lines, and centers.  |
 |  +--------------------+ +--------------------+ +--------------------+ |
 |  | [Phone Icon]       | | [Basket Icon]      | | [Hospital Icon]    | |
-|  | Lifeline           | | Food Support &     | | Health Centers     | |
-|  | Mental health &    | | Nutrition (BAMX &  | | Free consultations,| |
-|  | crisis prevention  | | community kitchens)| | vaccines & care    | |
+|  | Lifeline           | | Food Support and     | | Health Centers     | |
+|  | Mental health and    | | Nutrition (BAMX and  | | Free consultations,| |
+|  | crisis prevention  | | community kitchens)| | vaccines and care    | |
 |  | [Call 800 911 2000]| | [   More Info    ] | | [Find nearby center| |
 |  +--------------------+ +--------------------+ +--------------------+ |
 +-----------------------------------------------------------------------+
@@ -89,7 +89,7 @@ Following professor feedback during the Prototype review, the geographic scope w
 |  +---------------------------------+ +------------------------------+ |
 |  | Weight (kg)                     | | Calculation Summary          | |
 |  | [ E.g. 68                     ] | | +--------------------------+ | |
-|  | Height (m)                      | | | Result & WHO Category    | | |
+|  | Height (m)                      | | | Result and WHO Category    | | |
 |  | [ E.g. 1.70                   ] | | +--------------------------+ | |
 |  | History Note (optional)         | |                              | |
 |  | [ E.g. Morning weigh-in       ] | | [======*===================] | |
@@ -103,14 +103,14 @@ Following professor feedback during the Prototype review, the geographic scope w
 +-----------------------------------------------------------------------+
 |  +-----------------------------------------------------------------+  |
 |  |  [i About Our Project]                                          |  |
-|  |  Targeting SDG 3: Good Health & Well-Being                      |  |
+|  |  Targeting SDG 3: Good Health and Well-Being                      |  |
 |  +-----------------------------------------------------------------+  |
 |                            What We Offer                              |
 |  +--------------------+ +--------------------+ +--------------------+ |
 |  |  Interactive Map   | |      BMI Tool      | |   Crisis Hotlines  | |
 |  +--------------------+ +--------------------+ +--------------------+ |
 |  -------------------------------------------------------------------  |
-|                      Meet Our Team & Get in Touch                     |
+|                      Meet Our Team and Get in Touch                     |
 |  +--------------------+ +--------------------+ +--------------------+ |
 |  |     Alejandra      | |      Valeria       | |       Ximena       | |
 |  |   [Contact Ale]    | |  [Contact Valeria] | |  [Contact Ximena]  | |
@@ -118,7 +118,7 @@ Following professor feedback during the Prototype review, the geographic scope w
 +-----------------------------------------------------------------------+
 ```
 
-#### F. Authentication: Sign In & Create Account
+#### F. Authentication: Sign In and Create Account
 ```text
 +-----------------------------------+ +---------------------------------+
 |        Sign In to Your Account    | |       Create Your Account       |
@@ -136,11 +136,11 @@ Following professor feedback during the Prototype review, the geographic scope w
 +-----------------------------------+ +---------------------------------+
 ```
 
-#### G. User Profile, Edit Mode & BMI Tracking History CRUD
+#### G. User Profile, Edit Mode and BMI Tracking History CRUD
 ```text
 +-----------------------------------------------------------------------+
 |  +-----------------------------------------------------------------+  |
-|  |  [User Account & Health Record]                                 |  |
+|  |  [User Account and Health Record]                                 |  |
 |  |  Welcome Back, Valeria                                          |  |
 |  +-----------------------------------------------------------------+  |
 |  +-------------------------------+ +--------------------------------+ |
@@ -177,8 +177,8 @@ flowchart TD
 
     subgraph Frontend ["Frontend Workspace (React + Vite — Port 5173)"]
         Pages["Pages: Home, Mexico, Resources, Calculator, About, Auth, Profile"]
-        Guards["ProtectedRoute, Navbar & Footer"]
-        State["AuthContext & LocalStorage (JWT + User Session)"]
+        Guards["ProtectedRoute, Navbar and Footer"]
+        State["AuthContext and LocalStorage (JWT + User Session)"]
         Pages <--> Guards
         Pages <--> State
     end
@@ -186,7 +186,7 @@ flowchart TD
     subgraph Backend ["Backend Workspace (Node.js + Express 5 — Port 3000)"]
         Entry["server.js (CORS, JSON Parser, Static Bundle Catch-All)"]
         AuthRoutes["/api/auth (Signup, Login, GET/PUT Profile, Update BMI)"]
-        CalcRoutes["/api/calculator (BMI Computation & WHO Classification)"]
+        CalcRoutes["/api/calculator (BMI Computation and WHO Classification)"]
         StateRoutes["/api/states (Mexican States, Hospitals, Food Banks, Emergency Lines)"]
         HistoryRoutes["/api/bmi-history (Full CRUD: Add, Consult, Edit, Remove Entries)"]
         Middleware["verifyToken Middleware (JWT Bearer Validation)"]
@@ -199,8 +199,8 @@ flowchart TD
         HistoryRoutes --> Middleware
     end
 
-    subgraph External ["Persistence & Third-Party Services"]
-        MongoDB[("MongoDB Atlas\n(Users & BMI Tracking History)")]
+    subgraph External ["Persistence and Third-Party Services"]
+        MongoDB[("MongoDB Atlas\n(Users and BMI Tracking History)")]
         COPOMEX["COPOMEX / SEPOMEX API\n(Official Mexican States + 32-State Fallback)"]
     end
 
@@ -247,7 +247,7 @@ erDiagram
         String note "Optional user note (e.g. Monthly checkup)"
     }
 
-    USERS ||--o{ BMI_HISTORY_ENTRY : "tracks & manages (CRUD)"
+    USERS ||--o{ BMI_HISTORY_ENTRY : "tracks and manages (CRUD)"
 ```
 
 ### 3.2 Collection Field Specifications
@@ -282,7 +282,7 @@ erDiagram
 
 ## 4. User Workflow Diagrams
 
-### 4.1 Authentication & Personal Profile Management Workflow
+### 4.1 Authentication and Personal Profile Management Workflow
 ```mermaid
 flowchart LR
     Start(["User Clicks Account"]) --> Choice{"Has Account?"}
@@ -292,7 +292,7 @@ flowchart LR
     Choice -- Yes --> Login["POST /api/auth/login\n(Email + Password)"]
     PostSignup --> IssueJWT["Server Issues JWT + User Object"]
     Login --> IssueJWT
-    IssueJWT --> SaveCtx["AuthContext & localStorage Synced"]
+    IssueJWT --> SaveCtx["AuthContext and localStorage Synced"]
     SaveCtx --> Profile["Navigate to Profile (/profile)"]
     Profile --> EditToggle["Click 'Edit' on Personal Profile"]
     EditToggle --> PutProfile["PUT /api/auth/profile\n(Bearer JWT Verification)"]
@@ -306,19 +306,19 @@ flowchart LR
     RenderSVG --> Hover["Hover State Path\n(Green Highlight)"]
     Hover --> Click["Click Target State\n(e.g., Chihuahua)"]
     Click --> FetchState["GET /api/states/:id"]
-    FetchState --> Display["Display Food Banks, Health Centers,\nLine of Life (800 911 2000) & 911"]
+    FetchState --> Display["Display Food Banks, Health Centers,\nLine of Life (800 911 2000) and 911"]
 ```
 
-### 4.3 BMI Calculator & Cross-Session Sync Workflow
+### 4.3 BMI Calculator and Cross-Session Sync Workflow
 ```mermaid
 flowchart LR
-    CalcOpen(["User Opens /calculator"]) --> Input["Enter Weight (kg), Height (m)\n& Optional History Note"]
+    CalcOpen(["User Opens /calculator"]) --> Input["Enter Weight (kg), Height (m)\nand Optional History Note"]
     Input --> PostCalc["POST /api/calculator/bmi"]
-    PostCalc --> ShowGauge["Display BMI Score & Animate\nWHO Spectrum Pointer"]
+    PostCalc --> ShowGauge["Display BMI Score and Animate\nWHO Spectrum Pointer"]
     ShowGauge --> AuthCheck{"User Logged In?\n(JWT in AuthContext)"}
     AuthCheck -- No --> GuestEnd(["View Calculation Summary Only"])
     AuthCheck -- Yes --> SyncBMI["POST /api/auth/update-bmi"]
-    SyncBMI --> Persist["Update Health Metrics Summary &\nAppend to BMI Tracking History"]
+    SyncBMI --> Persist["Update Health Metrics Summary and\nAppend to BMI Tracking History"]
 ```
 
 ### 4.4 BMI Tracking History Full CRUD Workflow (Profile Page)
@@ -326,8 +326,8 @@ flowchart LR
 flowchart LR
     ProfOpen(["User Opens /profile"]) --> ReadAll["Consult Saved Entries\n(BMI Tracking History Table)"]
     ReadAll --> Action{"User Action"}
-    Action -- Add --> Create["Enter Weight, Height & Note\nClick '+ Add Entry'"]
-    Action -- Edit --> Update["Click 'Edit' on Row\nModify Values & Save"]
+    Action -- Add --> Create["Enter Weight, Height and Note\nClick '+ Add Entry'"]
+    Action -- Edit --> Update["Click 'Edit' on Row\nModify Values and Save"]
     Action -- Remove --> Delete["Click 'Remove' on Row\nConfirm Deletion"]
     Create --> PersistCRUD["Persist Change in MongoDB\nAcross Sessions"]
     Update --> PersistCRUD

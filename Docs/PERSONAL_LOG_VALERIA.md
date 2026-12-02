@@ -1,6 +1,6 @@
-# Personal Log & Peer Assessment
+# Personal Log and Peer Assessment
 **Member:** Valeria Arias
-**Project:** SDG 3 Mexico Health Portal
+**Project:** Mexico Health Portal
 
 ---
 
@@ -12,7 +12,7 @@
 * **Documentation:** Created and formatted the official PROMPT_LOG.md and Development_log.md files for the team.
 * **Log Aggregation:** Collected task details, challenges, solutions, and daily meeting notes from group chat (03/09/26 – 09/09/26) and converted them into the development entries* 
 
-### Learnings & Reflection:
+### Learnings and Reflection:
 * I learned how to create, format, and maintain Markdown files in GitHub. Beyond just taking notes, structuring the logs taught me how to clearly document technical roadblocks, architectural decisions, and AI-assisted workflows so any teammate—or reviewer—could trace how the project evolved over time.
 * Working with Bootstrap's grid system, navbars, and cards taught me how responsive layouts are structured before writing custom logic, which later made transitioning into React components much easier. At the same time, coming into this class with very little GitHub experience, collaborating on the prototype helped me  learn core repository workflows (cloning, pulling, committing, and organizing shared files) that became essential as our codebase grew.
 
@@ -38,7 +38,7 @@
 * **Reorganization of the repository:** Began to reorganize how our repository was structured by separating different files into different folders, making new ones to keep our backend and frontend separated, etc.
 * **Log Aggregation:** Once again, kept track of our session, how long everyone worked for, who worked on what, documented any AI usage for the prompt log, etc.
 
-### Learnings & Reflection:
+### Learnings and Reflection:
 * I learned the importance of precision in front-end graphics and interactive elements. Building the initial draft of the Mexico map taught me how SVG/HTML polygons work and just how tedious and detail-oriented plotting accurate state coordinates can be. That experience gave me a much deeper appreciation for the precision required in interactive front-end interfaces and how data attributes connect visual elements to dynamic state information.
 * Reorganizing our flat prototype files into structured folders showed me why professional web applications separate frontend views from backend logic. Even though reorganizing paths mid-project required careful adjustments, creating that clean structure directly prepared our codebase for the later split into dedicated `frontend/` and `backend/` directories.
 * Working alongside Express routes, external APIs, and database concepts during Beta shifted my perspective from thinking of a website as static pages to understanding it as a client-server system. Learning how requests, endpoints, and JSON responses fit together laid the groundwork for me to build full authentication and profile-editing pipelines in the Final stage.
@@ -59,14 +59,14 @@
 ## 1. Self-Assessment of Work Executed
 
 ### Tasks Completed:
-* **User Registration Pipeline & Database Security:** Implemented the signup endpoint to store user profiles with `bcryptjs`-hashed passwords in MongoDB Atlas and issue JSON Web Tokens (JWT) upon account creation. Added client- and server-side Regex validation to prevent invalid names, unsupported blood types, and malformed entries in the allergies array.
-* **Third-Party API Resilience & Routing Fixes:** Resolved bugs by standardizing frontend requests to absolute `/api` paths and verifying Mongoose model imports. Built a timeout handler paired with a 32-state fallback array so the registration and profile state dropdowns remain functional even when the external SEPOMEX/COPOMEX API times out.
-* **About Page & User Profile Integration:** Finalized the structure and content of the About page and collaborated with Alejandra to build the initial My Profile view, linking calculated BMI, height, and weight metrics from the Calculator directly to the user's MongoDB record and localStorage session.
-* **Edit Profile Feature & JWT Route Protection:** Built verifyToken middleware and the protected `PUT /api/auth/profile` route in authRoutes.js using Mongoose `findByIdAndUpdate` with `runValidators: true`. Developed an interactive inline edit mode in Profile.jsx so that users could change their email, blood type, state, etc.
+* **User Registration Pipeline and Database Security:** Implemented the signup endpoint to store user profiles with `bcryptjs`-hashed passwords in MongoDB Atlas and issue JSON Web Tokens (JWT) upon account creation. Added client- and server-side Regex validation to prevent invalid names, unsupported blood types, and malformed entries in the allergies array.
+* **Third-Party API Resilience and Routing Fixes:** Resolved bugs by standardizing frontend requests to absolute `/api` paths and verifying Mongoose model imports. Built a timeout handler paired with a 32-state fallback array so the registration and profile state dropdowns remain functional even when the external SEPOMEX/COPOMEX API times out.
+* **About Page and User Profile Integration:** Finalized the structure and content of the About page and collaborated with Alejandra to build the initial My Profile view, linking calculated BMI, height, and weight metrics from the Calculator directly to the user's MongoDB record and localStorage session.
+* **Edit Profile Feature and JWT Route Protection:** Built verifyToken middleware and the protected `PUT /api/auth/profile` route in authRoutes.js using Mongoose `findByIdAndUpdate` with `runValidators: true`. Developed an interactive inline edit mode in Profile.jsx so that users could change their email, blood type, state, etc.
 * **Documentation:** Maintained detailed session entries across the development and prompt logs.
 
-### Learnings & Reflection:
-* During the Final phase, I learned about End-to-End Full-Stack Data Flow & Persistence. I moved from working on isolated HTML/CSS views to building complete full-stack features where user actions persist across sessions. Implementing user registration, BMI synchronization, and the Edit Profile workflow taught me how data travels from a React controlled form through a RESTful Express route, gets validated by a Mongoose schema, persists in MongoDB Atlas, and updates global frontend state via AuthContext and localStorage.
+### Learnings and Reflection:
+* During the Final phase, I learned about End-to-End Full-Stack Data Flow and Persistence. I moved from working on isolated HTML/CSS views to building complete full-stack features where user actions persist across sessions. Implementing user registration, BMI synchronization, and the Edit Profile workflow taught me how data travels from a React controlled form through a RESTful Express route, gets validated by a Mongoose schema, persists in MongoDB Atlas, and updates global frontend state via AuthContext and localStorage.
 * Writing the verifyToken middleware and `PUT /api/auth/profile` route showed me the difference between authentication, proving who the user is at login, and authorization. verifying a Bearer JWT on every protected update request so users can only modify their own records. Similarly, building fallback states for the COPOMEX API and validation rules for user inputs reinforced why production apps must anticipate external API failures and invalid user data rather than assuming nothing will go wrong.
 * I learned how to use react. Transitioning from vanilla HTML/JS to React required thinking in terms of component state and useEffect hooks instead of manual DOM manipulation. Troubleshooting PowerShell command syntax, monorepo package structures, and Git rebasing also made me much more confident diagnosing real-world environment and version-control issues independently.
 

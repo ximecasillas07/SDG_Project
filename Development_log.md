@@ -428,4 +428,56 @@
 
 ---
 
+## Session 14 Log Entry
 
+### Session Overview
+- **Date:** 27/11/26
+- **Module/Feature Scope:** Edit profile feature
+- **Est. Time Invested:** 4.0 hours
+- **Active Developers:** Valeria Arias
+
+### Session Goals
+- [x] Goal: Give the user the ability to edit their profile.
+
+### Tasks Completed
+* [x] **JWT Verification & Profile Update Endpoint:** Added `verifyToken` middleware and the protected route in `authRoutes.js` to validate and persist updates to name, bloodType, location.state, and allergies in MongoDB.
+* [x] **Editable Profile UI & State Sync:** Built an inline edit form toggle in Profile.jsx with a 32-state dropdown, blood type selector, dismissible feedback banners, and persistence across sessions.
+
+### Challenges Faced
+**Roadblock:**
+ * *Challenge:* At first, running npm run dev failed for me because concurrently was not recognized in PowerShell, and chaining installation commands with && caused syntax errors while backend/package.json returned an ENOENT error.
+ * *Solution:* Installed dependencies directly in the root directory and frontend separately, verified that backend packages live in the root package.json.
+
+### Documentation & Reference Links
+- Mongoose `findByIdAndUpdate` & Validators - [Mongoose Documentation](https://mongoosejs.com/docs/api/model.html#Model.findByIdAndUpdate())
+- JSON Web Tokens (JWT) - [JWT Introduction](https://jwt.io/introduction)
+
+### Next Horizon Actions
+1. Implement full non-account CRUD (Add, Consult, Edit, Remove) for persistent user data across sessions.
+
+---
+
+## Session 15 Log Entry
+
+### Session Overview
+- **Date:** /11/26
+- **Module/Feature Scope:** Full Non-Account CRUD
+- **Est. Time Invested:** hours
+- **Active Developers:** Alejandra Eguiarte
+
+### Session Goals
+- [x] Goal: Implement full non-account CRUD
+
+### Tasks Completed
+* [x] **Task:** 
+
+### Challenges Faced
+**Roadblock:**
+ * *Challenge:*
+ * *Solution:* 
+
+### Documentation & Reference Links
+- 
+
+### Next Horizon Actions
+1. 

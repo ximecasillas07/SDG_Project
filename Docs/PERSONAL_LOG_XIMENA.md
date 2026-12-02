@@ -1,6 +1,6 @@
-# Personal Log & Peer Assessment
+# Personal Log and Peer Assessment
 **Member:** Ximena Adelec Casillas
-**Project:** SDG 3 Mexico Health Portal
+**Project:** Mexico Health Portal
 
 ---
 
@@ -13,7 +13,7 @@
 * **AI check:** Sent a prompt to an AI to check our HTML setup, removed any unwanted code it provided (like the unneeded Hero/Home section), and refined code comments
 * **Debugging:** Fixed script execution failures and later removed complex JS logic before sending the prototype url to ensure the prototype was easy to understand.
 
-### Learnings & Reflection:
+### Learnings and Reflection:
 * I realized the importance of keeping prototype code readable and fully understood by every team member rather than blindly copying and pasting AI-generated blocks. Stripping away unnecessary scripts early on prevented confusion and gave us a clean baseline to build upon.
 * I learned how to combine standard semantic HTML structure with Bootstrap's responsive grid classes, which taught me how layout components fit together cleanly—a concept that later made migrating into modular React components much more intuitive.
 
@@ -37,7 +37,7 @@
 * **Project file organization:** I separated the different css and js to keep our code more structured.
 * **Connected API:** I connected the created API to the map so that the information would load when you click on a state.
 
-### Learnings & Reflection:
+### Learnings and Reflection:
 * I learned how to use GeoGebra in a completely new way by superimposing a reference image to trace exact geographic state outlines, a tool I had previously only used for math graphs. Turning raw coordinate geometry into a structured `states.json` file showed me how spatial data powers interactive web visualizations.
 * I learned the importance of rigorous human verification when working with AI, because even when I supplied exact coordinate points, the AI would occasionally fabricate its own numbers instead of preserving mine. Double checking every generated coordinate reinforced how critical human oversight is whenever AI assists with data processing.
 
@@ -57,11 +57,11 @@
 ## 1. Self-Assessment of Work Executed
 
 ### Tasks Completed:
-* **Legacy Codebase Audit & Cleanup:** Audited the existing repository prior to migrating to React, resolving an invalid `444` HTTP status code in `authRoutes.js`, fixing a charset typo in `resources.html`, and identifying the active `calculator.js` pipeline over deprecated scripts.
+* **Legacy Codebase Audit and Cleanup:** Audited the existing repository prior to migrating to React, resolving an invalid `444` HTTP status code in `authRoutes.js`, fixing a charset typo in `resources.html`, and identifying the active `calculator.js` pipeline over deprecated scripts.
 * **Full Migration to React:** Initialized a modern React + Vite application and migrated 100% of the portal's views into modular components inside `frontend/src/`, including `Home.jsx`, `About.jsx`, `Resources.jsx`, `Calculator.jsx` (with the animated WHO BMI spectrum pointer and MongoDB profile sync), `Auth.jsx`, `Profile.jsx`, and `Mexico.jsx` (the interactive 32-state SVG map). Built global `AuthContext` and `ProtectedRoute` components for persistent JWT session management.
-* **Monorepo Restructuring & Concurrent Execution:** Reorganized the repository into cleanly separated `backend/` and `frontend/` directories. Configured Vite's development proxy, fixed Express 5 wildcard catch-all routing (`{/*path}`) for serving the production React bundle, made MongoDB connection handling resilient in `db.js`, and set up `concurrently` in the root `package.json` alongside `HOW_TO_RUN.md` so the team can boot both servers from one terminal.
+* **Monorepo Restructuring and Concurrent Execution:** Reorganized the repository into cleanly separated `backend/` and `frontend/` directories. Configured Vite's development proxy, fixed Express 5 wildcard catch-all routing (`{/*path}`) for serving the production React bundle, made MongoDB connection handling resilient in `db.js`, and set up `concurrently` in the root `package.json` alongside `HOW_TO_RUN.md` so the team can boot both servers from one terminal.
 
-### Learnings & Reflection:
+### Learnings and Reflection:
 * I learned how to architect a single-page application in React by breaking monolithic HTML pages into reusable components backed by centralized state. Migrating complex interactive features like the map and the bmi spectrum gauge taught me how React's declarative rendering and hooks replace manual DOM manipulation while keeping UI state predictable.
 * I gained deep practical experience configuring full-stack build and routing pipelines when connecting Vite with Express. Troubleshooting 502 proxy collisions, Express 5 `PathError` wildcard syntax, and single-command execution with `concurrently` taught me how development servers, API proxies, and production static bundles interact.
 * I reinforced the value of auditing legacy code before refactoring, as catching HTTP status bugs and duplicate scripts early prevented subtle errors from carrying over into our React architecture and made it much smoother for my teammates to build new features on top of the migrated codebase.

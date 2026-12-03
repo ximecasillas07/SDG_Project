@@ -460,24 +460,28 @@
 ## Session 15 Log Entry
 
 ### Session Overview
-- **Date:** /11/26
+- **Date:** 29/11/26 - 1/12/2026
 - **Module/Feature Scope:** Full Non-Account CRUD
-- **Est. Time Invested:** hours
+- **Est. Time Invested:** 6.0 hours total
 - **Active Developers:** Alejandra Eguiarte
 
 ### Session Goals
-- [x] Goal: Implement full non-account CRUD
+- [x] Goal: Implement full CRUD persistence
 
 ### Tasks Completed
-* [x] **Task:** 
+* [x] **Database Schema Design:** Created a dedicated bmiHistoryEntry sub-schema storing weight, height, bmi, category, an optional note, and date, and embedded the bmiHistory array into the main User Mongoose schema.
+* [x] **BMI History REST API:** Built full CRUD endpoints to retrieve, add, edit, and remove saved BMI records in MongoDB while automatically synchronizing the user's top-level profile summary metrics.
+* [x] **Profile BMI History UI:** Added a third section card below the personal profile and metrics summary featuring a quick-add mini-form, a structured tracking table, inline row editing with save/cancel state restoration, and record deletion.
+* [x] **Calculator Auto-Sync:** Updated the BMI calculator submission flow so that logged-in users automatically append new calculations to their bmiHistory records and receive a confirmation prompt linking directly to their Profile to view or edit entries.
 
 ### Challenges Faced
 **Roadblock:**
- * *Challenge:*
- * *Solution:* 
+ * *Challenge:* Initially needed to grasp the full scope of CRUD operations and ensure that BMI calculations triggered from `Calculator.jsx` and manual entries added from `Profile.jsx` saved cleanly to the same history array without creating duplicate entries or losing original values when canceling an inline edit.
+* *Solution:* Researched CRUD architectural patterns, designed the tracking table layout in `Profile.jsx` with explicit cancel-state logic to restore original row values, and implemented backend synchronization hooks in `bmiRoutes.js` so frontend state and MongoDB records stay consistent across updates.
 
 ### Documentation & Reference Links
-- 
+- CRUD research - [What is CRUD?](https://www.codecademy.com/article/what-is-crud-explained)
 
 ### Next Horizon Actions
-1. 
+1. Conduct end-to-end verification of all CRUD actions across browser refreshes and login sessions.
+2. Finalize repository documentation

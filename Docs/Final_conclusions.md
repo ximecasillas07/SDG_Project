@@ -70,7 +70,7 @@ With future expansion, such as bilingual Spanish/English localization, interacti
   * **Beta stage:** Built the HTML views for the expanding sections, updated the visual design of the main landing page, created the initial draft of the Mexico map, and initiated the folder reorganization separating frontend assets from backend server logic.
   * **Final stage:** Implemented the secure user registration pipeline (`POST /api/auth/signup`) with `bcryptjs` password hashing, JSON Web Token generation, and strict client and server-side Regex input validation, built a timeout handler with a fallback array for COPOMEX API resilience, finalized the About page, co-developed the initial My Profile page, and engineered the protected `PUT /api/auth/profile` route alongside the interactive inline Edit Profile feature in `Profile.jsx`.
 * **Personal Reflection:**  
-
+Coming into this course with very little GitHub and web experience, this project completely transformed how I understand web development. During the Prototype and Beta stages, learning version control, Markdown documentation, and folder organization gave me the confidence to collaborate cleanly in a shared repository. Despite how long all the documentation became, I began to enjoy the process of doing it and seeing it all come together. In the Final stage, transitioning into React and building end-to-end authentication, JWT authorization, and profile-editing workflows taught me how data travels securely from a controlled form through Express middleware and Mongoose validation into MongoDB Atlas, and why anticipating invalid inputs and external API timeouts is essential in real-world software.
  
 ---
 

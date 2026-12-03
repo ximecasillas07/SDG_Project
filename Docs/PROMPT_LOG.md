@@ -3962,17 +3962,275 @@ Both errors are caused by a misconfigured Vite proxy rule and the Express backen
 ### Our modifications 
 We removed the `/states.json` proxy from `frontend/vite.config.js`, updated the Express 5 catch-all route to `app.get('{/*path}', ...)` in `backend/server.js`, and commented out `process.exit(1)` in `backend/src/config/db.js` so the backend stays running if the database connection drops.
 
+### Our initial CRUD Prompt
+Without changing the rest of my Profile.jsx layout, give me just the JSX (HTML-like section) for the BMI Tracking History CRUD card that goes below the top two-column row. It should include a header with a saved-records counter badge, a quick-add form (Weight, Height, optional Note), and a responsive table supporting loading/empty states, inline row editing, and row deletion.
+
+### AI Response
+Place a full-width Bootstrap card (`mt-4`) directly below the closing `</div>` of the top `<div className="row g-4 mb-4">` row. Inside the card, pair a 4-column quick-add `<form>` (`handleAddBmiEntry`) with a conditional table that renders a loading message, an empty-state callout, or the `bmiHistory` rows—switching any row whose `_id` matches `editingEntryId` into inline `<input>` controls (Save / Cancel) instead of static cells (Edit / Remove):
+
+```jsx
+{/* Full-Width Section: Persistent Non-Account CRUD (BMI History Log) */}
+<div className="card border-0 shadow-sm rounded-4 mt-4">
+    <div className="card-body p-4">
+        <div className="d-flex flex-wrap align-items-center justify-content-between mb-3">
+            <div className="d-flex align-items-center">
+                <div
+                    className="bg-success bg-gradient text-white rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                    style={{ width: '50px', height: '50px' }}
+                >
+                    <i className="bi bi-journal-medical fs-4"></i>
+                </div>
+                <div>
+                    <h4 className="card-title mb-0">BMI Tracking History</h4>
+                    <small className="text-muted">
+                        Add, review, edit, or remove your saved BMI measurements across sessions
+                    </small>
+                </div>
+            </div>
+            <span className="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill mt-2 mt-sm-0">
+                {bmiHistory.length} {bmiHistory.length === 1 ? 'Record' : 'Records'} Saved
+            </span>
+        </div>
+        <hr className="my-3" />
+
+        {/* CREATE: Quick Add Measurement Form */}
+        <form onSubmit={handleAddBmiEntry} className="row g-2 align-items-end mb-4">
+            <div className="col-sm-6 col-md-3">
+                <label htmlFor="newWeight" className="form-label small fw-semibold text-secondary">
+                    Weight (kg)
+                </label>
+                <input
+                    id="newWeight"
+                    type="number"
+                    step="0.1"
+                    min="20"
+                    max="300"
+                    className="form-control"
+                    placeholder="e.g., 68.5"
+                    value={newEntry.weight}
+                    onChange={(e) => setNewEntry(prev => ({ ...prev, weight: e.target.value }))}
+                    required
+                />
+            </div>
+            <div className="col-sm-6 col-md-3">
+                <label htmlFor="newHeight" className="form-label small fw-semibold text-secondary">
+                    Height (cm or m)
+                </label>
+                <input
+                    id="newHeight"
+                    type="number"
+                    step="0.01"
+                    min="0.5"
+                    max="250"
+                    className="form-control"
+                    placeholder="e.g., 170 or 1.70"
+                    value={newEntry.height}
+                    onChange={(e) => setNewEntry(prev => ({ ...prev, height: e.target.value }))}
+                    required
+                />
+            </div>
+            <div className="col-sm-8 col-md-4">
+                <label htmlFor="newNote" className="form-label small fw-semibold text-secondary">
+                    Note (optional)
+                </label>
+                <input
+                    id="newNote"
+                    type="text"
+                    maxLength="150"
+                    className="form-control"
+                    placeholder="e.g., Monthly checkup"
+                    value={newEntry.note}
+                    onChange={(e) => setNewEntry(prev => ({ ...prev, note: e.target.value }))}
+                />
+            </div>
+            <div className="col-sm-4 col-md-2">
+                <button
+                    type="submit"
+                    className="btn btn-success w-100 fw-semibold"
+                    disabled={historySaving}
+                >
+                    <i className="bi bi-plus-circle me-1"></i> Add Entry
+                </button>
+            </div>
+        </form>
+
+        {/* READ / UPDATE / DELETE: Persisted Records Table */}
+        {historyLoading ? (
+            <div className="text-center text-muted py-4">Loading your BMI records...</div>
+        ) : bmiHistory.length === 0 ? (
+            <div className="text-center text-muted py-4 bg-light rounded-3 border">
+                <i className="bi bi-clipboard2-pulse fs-3 d-block mb-2 text-success"></i>
+                No BMI records saved yet. Add an entry above or save a result from the{' '}
+                <Link className="text-success fw-semibold" to="/calculator">BMI Calculator</Link>.
+            </div>
+        ) : (
+            <div className="table-responsive">
+                <table className="table table-hover align-middle mb-0">
+                    <thead className="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Weight (kg)</th>
+                            <th>Height (cm)</th>
+                            <th>BMI</th>
+                            <th>Category</th>
+                            <th>Note</th>
+                            <th className="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {bmiHistory.map((record) => {
+                            const rowEditing = editingEntryId === record._id;
+
+                            return (
+                                <tr key={record._id}>
+                                    <td className="text-nowrap text-secondary">
+                                        {new Date(record.recordedAt).toLocaleDateString()}
+                                    </td>
+
+                                    {rowEditing ? (
+                                        <>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    step="0.1"
+                                                    min="20"
+                                                    max="300"
+                                                    className="form-control form-control-sm"
+                                                    value={editEntryForm.weight}
+                                                    onChange={(e) =>
+                                                        setEditEntryForm(prev => ({ ...prev, weight: e.target.value }))
+                                                    }
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0.5"
+                                                    max="250"
+                                                    className="form-control form-control-sm"
+                                                    value={editEntryForm.height}
+                                                    onChange={(e) =>
+                                                        setEditEntryForm(prev => ({ ...prev, height: e.target.value }))
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="text-muted fst-italic">Auto</td>
+                                            <td className="text-muted fst-italic">Auto</td>
+                                            <td>
+                                                <input
+                                                    type="text"
+                                                    maxLength="150"
+                                                    className="form-control form-control-sm"
+                                                    value={editEntryForm.note}
+                                                    onChange={(e) =>
+                                                        setEditEntryForm(prev => ({ ...prev, note: e.target.value }))
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="text-end text-nowrap">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-success me-1"
+                                                    onClick={() => handleSaveEditEntry(record._id)}
+                                                    disabled={historySaving}
+                                                >
+                                                    Save
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-secondary"
+                                                    onClick={() => setEditingEntryId(null)}
+                                                    disabled={historySaving}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </td>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <td className="fw-semibold">{record.weightKg} kg</td>
+                                            <td>{record.heightCm} cm</td>
+                                            <td>
+                                                <span className="fw-bold text-success fs-6">{record.bmi}</span>
+                                            </td>
+                                            <td>
+                                                <span className={getBadgeClass(record.category)}>
+                                                    {record.category}
+                                                </span>
+                                            </td>
+                                            <td className="text-secondary">
+                                                {record.note || <span className="text-muted">—</span>}
+                                            </td>
+                                            <td className="text-end text-nowrap">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-success me-1"
+                                                    onClick={() => handleStartEditEntry(record)}
+                                                    disabled={historySaving}
+                                                >
+                                                    <i className="bi bi-pencil me-1"></i> Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-danger"
+                                                    onClick={() => handleDeleteEntry(record._id)}
+                                                    disabled={historySaving}
+                                                >
+                                                    <i className="bi bi-trash me-1"></i> Remove
+                                                </button>
+                                            </td>
+                                        </>
+                                    )}
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        )}
+    </div>
+</div>
+```
+
+### Our modifications
+We integrated the JSX block directly after the closing </div> of the top <div className="row g-4 mb-4"> inside frontend/src/pages/Profile.jsx, leaving the hero banner, Personal Profile card, and Health Metrics Summary card untouched. We also defined the corresponding BMI history state (bmiHistory, historyLoading, historySaving, newEntry, editingEntryId, editEntryForm) and CRUD handlers (handleAddBmiEntry, handleStartEditEntry, handleSaveEditEntry, handleDeleteEntry, getBadgeClass) above the component return, rebuilt the frontend bundle (npm run build), and verified the layout on http://localhost:3000/profile.
+
+### New Prompt 
+My Profile page is stuck on "Loading your BMI records...", the BMI Calculator returns "Please provide both weight (kg) and height (m or cm)." even when I enter values, and editing/deleting history entries fails. Here are bmiRoutes.js, Calculator.jsx, and Profile.jsx—what is causing these errors and how do I fix them?
+
+### AI Response
+Five specific typos and route mismatches are causing all three failures:
+* `POST /api/calculator/bmi` is reading `weightKg`/`heightCm` instead of `weight`/`height`.
+* The `POST` logic was accidentally pasted into `GET /history`.
+* `syncLatestSummary` has a typo (`lenght`).
+* `Profile.jsx` never invokes `fetchHistory()` (missing parentheses).
+* The `PUT`/`DELETE` fetch URLs use single quotes instead of template-literal backticks.
+
+### Our modifications
+We resolved all five issues across the backend and frontend:
+* In `backend/src/routes/bmiRoutes.js`, updated `POST /bmi` to call `evaluateBMI(req.body.weight, req.body.height)` instead of `weightKg`/`heightCm`.
+* Fixed `user.bmiHistory.lenght` to `user.bmiHistory.length` in `syncLatestSummary`, restored `GET /history` to query `User.findById(req.userId).select('bmiHistory')`, and moved `User.findByIdAndUpdate(...)` with `$push` into `POST /history`.
+* In `frontend/src/pages/Profile.jsx`, changed `fetchHistory;` to `fetchHistory();`, ensured `setHistoryLoading(false)` runs if no token exists, and replaced single quotes `'...'` with template-literal backticks `` `/api/calculator/history/${entryId}` `` in `handleSaveEditEntry` and `handleDeleteEntry`.
+* Rebuilt the frontend (`npm run build`) and restarted the backend server (`node backend/server.js`) so `localhost:3000` served the updated bundle.
+
+### New Prompt
+On the Profile page, "Average Weight" renders as a red badge (which looks like an error), and the BMI Tracking History card is touching the Personal Profile and Health Metrics Summary cards above it. What needs to change?
+
+### AI Response
+`getBadgeClass()` checks for `'Normal weight'` instead of `'Average Weight'`, so healthy results fall through to the default red `bg-danger` class. Meanwhile, the top two-column row and the history card below it lack vertical margin classes, and `localhost:3000` will not display UI edits until `frontend/dist` is rebuilt and hard-refreshed.
+
+### Our modifications
+In `frontend/src/pages/Profile.jsx`, we updated `getBadgeClass(category)` so both `'Average Weight'` and `'Normal weight'` return `'badge bg-success px-3 py-2 fs-6'`, `'Underweight'` and `'Overweight'` return `'badge bg-warning text-dark px-3 py-2 fs-6'`, and only `'Obesity'` falls through to `bg-danger`. We also added `mb-4` to `<div className="row g-4">` and `mt-4` to the BMI Tracking History card container, then rebuilt `frontend/dist` and hard-refreshed the browser.
+
+### Our Prompt
+Add clean JSDoc blocks and inline English comments to my backend files (User.js, authRoutes.js, bmiRoutes.js, stateRoutes.js, and server.js), and explain what "sanitized user data" means.
+
+### AI Response
+Each backend file can be documented with `@fileoverview`, `@module`, `@param`, `@returns`, and route `@name` JSDoc headers plus concise inline comments. "Sanitized user data" means removing sensitive fields—specifically the `bcrypt` password hash—before sending user objects in API responses, either by chaining `.select('-password')` on Mongoose queries or manually constructing a response object with only safe fields.
+
+### Our modifications
+We updated backend/src/models/User.js, backend/src/routes/authRoutes.js, backend/src/routes/bmiRoutes.js, backend/src/routes/stateRoutes.js, and backend/server.js with full JSDoc headers and inline comments. While applying the documentation, we also standardized hyphenated comment blocks (-) to standard JSDoc asterisks (*) in authRoutes.js and ensured `POST /update-bmi` uses { returnDocument: 'after', runValidators: true }. We then finished commenting and cleaning up the rest of the code. We added standardized JSDoc headers and inline comments across Footer.jsx, Navbar.jsx, ProtectedRoute.jsx, AuthContext.jsx, About.jsx, Auth.jsx, Home.jsx, Resources.jsx, Calculator.jsx, Mexico.jsx, Profile.jsx, App.jsx, and main.jsx. During the cleanup, we also fixed the Bootstrap class typo stick-top to sticky-top in Navbar.jsx, removed unused imports (useEffect and Children in AuthContext.jsx; Link in App.jsx), updated fetchHistory in Profile.jsx to pass activeToken instead of token in the Authorization header, and rebuilt frontend/dist.
+
 ---
-
-
-
-
-
-
-
-
-
-
-
-
 

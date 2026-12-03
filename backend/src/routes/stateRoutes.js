@@ -43,7 +43,7 @@ router.get('/dropdown', async (req, res) => {
 
     try {
         //20a8c359-6195-4e44-a053-8709b14979ef
-        const apiResponse = await fetch('https://api.copomex.com/query/get_estados?token=pruebas', {
+        const apiResponse = await fetch('https://api.copomex.com/query/get_estados?token=20a8c359-6195-4e44-a053-8709b14979ef', {
             headers: { 'Accept': 'application/json' },
             signal: controller.signal
         });
